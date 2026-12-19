@@ -1,0 +1,98 @@
+{
+  "name": "us-average-prices",
+  "title": "US Average Prices of Eggs, Bread, Milk, Gasoline and More Than 150 Other Items, Monthly",
+  "description": "A dozen large eggs cost a record $6.23 in US cities in March 2025, more than three times the 2010s average of about $1.80; by November 2026 the price was back to $2.30. Monthly average retail prices for 160 foods and fuels (eggs, bread, milk, coffee, beef, gasoline, diesel, electricity and more) since 1980 for food and since the 1970s for fuels, as the U.S. city average from the Bureau of Labor Statistics' Consumer Price Index survey.",
+  "status": "monitored",
+  "version": "2026.12.0",
+  "keywords": [
+    "US egg prices",
+    "price of eggs by month",
+    "average price of a dozen eggs",
+    "US gasoline prices history",
+    "diesel price per gallon",
+    "milk price per gallon",
+    "bread price per pound",
+    "BLS average price data",
+    "grocery prices history",
+    "food prices United States",
+    "CPI average prices",
+    "electricity price per kWh"
+  ],
+  "licenses": [
+    {
+      "name": "other-pd",
+      "title": "US Government work, public domain; BLS asks for citation (Source: U.S. Bureau of Labor Statistics).",
+      "path": "https://www.bls.gov/opub/copyright-information.htm"
+    }
+  ],
+  "sources": [
+    {
+      "title": "U.S. Bureau of Labor Statistics, Consumer Price Index: Average Price Data (AP database)",
+      "path": "https://download.bls.gov/pub/time.series/ap/"
+    },
+    {
+      "title": "BLS, Average Price Data: overview and survey method",
+      "path": "https://www.bls.gov/cpi/factsheets/average-prices.htm"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 75,
+    "gate": {
+      "resources": {
+        "us-average-prices-monthly": {
+          "key": ["item_code", "date"],
+          "maxKeyLoss": 0,
+          "minRows": 44000
+        }
+      }
+    }
+  },
+  "resources": [
+    {
+      "path": "data/us-average-prices.csv",
+      "name": "us-average-prices-monthly",
+      "title": "US city average retail prices, one row per item per month",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {"name": "date", "type": "date", "description": "First day of the month the price refers to."},
+          {"name": "item_code", "type": "string", "description": "BLS item code, e.g. 708111 for eggs, grade A, large; 74714 for unleaded regular gasoline."},
+          {"name": "item", "type": "string", "description": "Item and the unit the price is for, as BLS names it, e.g. 'Eggs, grade A, large, per doz.'"},
+          {"name": "category", "type": "string", "description": "Food, Motor fuel or Household energy (the BLS file the series comes from)."},
+          {"name": "price", "type": "number", "description": "Average retail price in US dollars of the day (not adjusted for inflation) for the unit in the item name, U.S. city average, not seasonally adjusted."}
+        ],
+        "primaryKey": ["item_code", "date"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "egg-prices",
+      "title": "US egg prices hit a record $6.23 a dozen in March 2025, then fell back",
+      "description": "Average price of a dozen grade A large eggs in US cities, monthly since January 1980, in dollars of the day. October 2025 is missing: BLS collected no egg prices during the federal shutdown.",
+      "resourceName": "us-average-prices-monthly",
+      "specType": "plot",
+      "spec": {
+        "height": 340,
+        "marginLeft": 50,
+        "dateFields": ["date"],
+        "x": {"label": "Month"},
+        "y": {"grid": true, "label": "Dollars per dozen", "domain": [0, 7]},
+        "marks": [
+          {
+            "type": "line",
+            "x": "date",
+            "y": "price",
+            "stroke": "#b45309",
+            "strokeWidth": 2,
+            "filter": [{"field": "item_code", "eq": "708111"}]
+          }
+        ]
+      }
+    }
+  ]
+}
